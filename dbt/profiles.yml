@@ -1,0 +1,13 @@
+finlake:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('POSTGRES_HOST', 'postgres') }}"
+      port: "{{ env_var('POSTGRES_PORT', '5432') | int }}"
+      user: "{{ env_var('POSTGRES_USER', 'finlake') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD', 'finlake') }}"
+      dbname: "{{ env_var('DWH_DB', 'finlake_dwh') }}"
+      schema: gold
+      threads: 4
+      connect_timeout: 30

@@ -1,0 +1,7 @@
+channel,channel_name,channel_group
+BRANCH,Branch,ASSISTED
+MOBILE,Mobile app,DIGITAL
+WEB,Internet banking,DIGITAL
+ATM,ATM,SELF_SERVICE
+POS,Point of sale,CARD
+BATCH,Batch and standing orders,BATCH

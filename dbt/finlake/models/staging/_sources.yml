@@ -1,0 +1,28 @@
+version: 2
+
+sources:
+  - name: silver
+    description: Postgres replica of the silver Delta tables, refreshed each batch.
+    schema: silver
+    tables:
+      - name: customers
+        description: SCD Type 2 customer history. One current row per customer_id.
+      - name: accounts
+        description: SCD Type 1 current account image.
+      - name: transactions
+        description: Idempotent transaction upsert. Critical failures never arrive here.
+      - name: loans
+      - name: cards
+      - name: branches
+      - name: products
+      - name: exchange_rates
+      - name: merchant_categories
+      - name: quarantine
+        description: Critical quality failures removed before silver conformed tables.
+  - name: meta
+    description: Pipeline control and data-quality scorecards.
+    schema: meta
+    tables:
+      - name: dq_results
+      - name: watermarks
+      - name: batch_runs

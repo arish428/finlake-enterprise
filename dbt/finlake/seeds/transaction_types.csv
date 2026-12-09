@@ -1,0 +1,11 @@
+transaction_type,direction,type_description
+CARD_PURCHASE,OUT,Card purchase
+ATM_WITHDRAWAL,OUT,ATM withdrawal
+TRANSFER_IN,IN,Incoming transfer
+TRANSFER_OUT,OUT,Outgoing transfer
+FEE,OUT,Fee or charge
+INTEREST,IN,Interest credit
+SALARY,IN,Salary credit
+DIRECT_DEBIT,OUT,Direct debit
+LOAN_DISBURSEMENT,IN,Loan disbursement
+LOAN_REPAYMENT,OUT,Loan repayment

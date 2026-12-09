@@ -1,0 +1,137 @@
+version: 2
+
+models:
+  - name: dim_customer
+    description: Customer dimension with SCD Type 2 history. Point-in-time joins use effective_from and effective_to.
+    columns:
+      - name: customer_sk
+        tests: [not_null, unique]
+      - name: customer_id
+        tests: [not_null]
+      - name: customer_segment
+        tests:
+          - accepted_values:
+              values: ["RETAIL", "PREMIUM", "PRIVATE", "SME"]
+      - name: risk_rating
+        tests:
+          - accepted_values:
+              values: ["LOW", "MEDIUM", "HIGH"]
+      - name: country_code
+        tests:
+          - accepted_values:
+              values: ["FR", "BE", "CH", "LU", "DE"]
+      - name: is_current
+        tests: [not_null]
+
+  - name: dim_account
+    description: Current account dimension. Attribute changes overwrite in place (SCD Type 1) in silver.
+    columns:
+      - name: account_sk
+        tests: [not_null, unique]
+      - name: account_id
+        tests: [not_null, unique]
+      - name: customer_id
+        tests: [not_null]
+      - name: status
+        tests:
+          - accepted_values:
+              values: ["ACTIVE", "DORMANT", "CLOSED", "FROZEN"]
+      - name: currency_code
+        tests:
+          - accepted_values:
+              values: ["EUR", "USD", "GBP", "CHF"]
+
+  - name: dim_date
+    columns:
+      - name: date_sk
+        tests: [not_null, unique]
+      - name: date_day
+        tests: [not_null, unique]
+
+  - name: dim_branch
+    columns:
+      - name: branch_id
+        tests: [not_null, unique]
+      - name: branch_code
+        tests: [not_null, unique]
+
+  - name: dim_product
+    columns:
+      - name: product_id
+        tests: [not_null, unique]
+      - name: product_family
+        tests:
+          - accepted_values:
+              values: ["CHECKING", "SAVINGS", "CREDIT_CARD", "LOAN", "MORTGAGE"]
+
+  - name: dim_channel
+    columns:
+      - name: channel
+        tests: [not_null, unique]
+
+  - name: fact_transaction
+    description: One row per posted transaction, with the customer version that was effective at posted_at.
+    columns:
+      - name: transaction_id
+        tests: [not_null, unique]
+      - name: account_sk
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_account')
+              field: account_sk
+      - name: date_sk
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_sk
+      - name: amount_eur
+        tests: [not_null]
+      - name: transaction_type
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_transaction_type')
+              field: transaction_type
+      - name: channel
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_channel')
+              field: channel
+
+  - name: fact_loan
+    columns:
+      - name: loan_id
+        tests: [not_null, unique]
+      - name: outstanding_balance
+        tests: [not_null]
+      - name: status
+        tests:
+          - accepted_values:
+              values: ["CURRENT", "LATE", "CLOSED", "DEFAULTED"]
+
+  - name: mart_daily_kpi
+    columns:
+      - name: business_date
+        tests: [not_null, unique]
+      - name: txn_count
+        tests: [not_null]
+
+  - name: mart_customer_360
+    columns:
+      - name: customer_id
+        tests: [not_null, unique]
+      - name: is_current
+        description: Customer 360 keeps the current SCD2 version only.
+        tests: [not_null]
+
+  - name: mart_dq_scorecard
+    columns:
+      - name: rule_name
+        tests: [not_null]
+      - name: severity
+        tests:
+          - accepted_values:
+              values: ["critical", "warning"]
